@@ -1,133 +1,64 @@
-# 📊 SAP Data Dictionary Scraper
+[Read this page in English](README.en.md)
 
-Extracción automatizada del diccionario ABAP desde [sapdatasheet.org](https://www.sapdatasheet.org/abap/tabl/), con dashboard web en GitHub Pages y actualización semanal via GitHub Actions.
+# SAP Data Dictionary Scraper
 
-## 🏗️ Arquitectura
+Una lista descargable de las tablas que usan los programas de SAP, con las columnas de cada una.
 
-```
-┌──────────────────────┐     ┌─────────────────────┐     ┌─────────────────────┐
-│  GitHub Actions      │────▶│  Python Scraper      │────▶│  data/*.json        │
-│  (cron: dom 03:00)   │     │  (httpx + bs4)       │     │  (committed to repo)│
-└──────────────────────┘     └─────────────────────┘     └────────┬────────────┘
-                                                                   │
-                                                           ┌───────▼───────────┐
-                                                           │  GitHub Pages      │
-                                                           │  Dashboard (HTML)  │
-                                                           │  + Downloads       │
-                                                           └───────────────────┘
-```
+**[Abrir la página](https://svn11x.github.io/sap_data_dictionary_scraper/)**
 
-## 📂 Estructura del Repositorio
+![La página del proyecto con la fecha de la última extracción y 113.093 tablas y 1.341.219 campos.](docs/images/dashboard.es.svg)
 
-```
-.
-├── index.html                         # Dashboard web (GitHub Pages)
-├── data/
-│   ├── metadata.json                  # Stats y timestamps de la última extracción
-│   ├── sap_tables.json                # Catálogo de tablas DDIC
-│   ├── sap_fields.json                # Estructura de campos por tabla
-│   └── sap_status.json                # Estado de scraping por tabla
-├── scripts/
-│   └── scraper.py                     # Scraper Python standalone
-├── .github/
-│   └── workflows/
-│       └── scrape.yml                 # GitHub Actions workflow
-├── requirements.txt
-└── README.md
-```
+## La idea en un minuto
 
-## 🚀 Despliegue
+Te piden un informe con datos de SAP y no sabes en qué tabla está cada dato. Buscarlo página por página es lento.
 
-### 1. Crear repositorio en GitHub
+Con este proyecto:
+
+1. **🌐 Abre** la página.
+2. **⬇️ Descarga** la lista de tablas o la de campos.
+3. **🔎 Busca** en el archivo el nombre o la descripción que necesitas.
+
+## Palabras que vas a encontrar
+
+| Palabra | Qué significa |
+| --- | --- |
+| SAP | Una empresa que hace programas de gestión para otras empresas. |
+| Tabla | Un conjunto de datos ordenado en filas y columnas. |
+| Campo | Una columna de una tabla. |
+| Scraper | Un programa que lee páginas web y guarda sus datos. |
+| CSV | Un archivo de texto con filas y columnas, que abren las hojas de cálculo. |
+
+## Inicio rápido
+
+Para usar los datos no instalas nada. [Abre la página](https://svn11x.github.io/sap_data_dictionary_scraper/), baja hasta las descargas y elige un formato. La lista de campos tiene más filas de las que caben en una hoja de Excel. Los archivos `.gz` están comprimidos y hay que descomprimirlos.
+
+Para ejecutar el programa en tu equipo necesitas [Git](https://git-scm.com/downloads) y [Python](https://www.python.org/downloads/) 3.11. Escribe esto en una terminal, la ventana donde se dan órdenes con texto:
 
 ```bash
-git init
-git add .
-git commit -m "Initial commit: SAP Data Dictionary Scraper"
-git remote add origin https://github.com/TU-USUARIO/sap-data-dictionary-scraper.git
-git push -u origin main
-```
-
-### 2. Activar GitHub Pages
-
-1. Ve a **Settings** → **Pages**
-2. Source: **GitHub Actions**
-3. El workflow `scrape.yml` se encargará del deploy automático
-
-### 3. Permisos del workflow
-
-1. Ve a **Settings** → **Actions** → **General**
-2. En **Workflow permissions**, selecciona **Read and write permissions**
-3. Marca **Allow GitHub Actions to create and approve pull requests**
-
-### 4. Primera ejecución
-
-- El scraper se ejecuta automáticamente cada **domingo a las 03:00 UTC**
-- Para ejecutarlo manualmente: **Actions** → **SAP Data Dictionary Scraper** → **Run workflow**
-
-## ⚙️ Opciones del Scraper
-
-| Parámetro | Default | Descripción |
-|---|---|---|
-| `--max-tables N` | `0` (todos) | Limitar número de tablas a procesar |
-| `--delay SECONDS` | `1.5` | Delay entre requests HTTP |
-| `--skip-fields` | `false` | Solo descubrir catálogo, no extraer campos |
-| `--resume` | `true` | Continuar desde datos existentes |
-
-### Ejecución local
-
-```bash
+git clone https://github.com/SVN11X/sap_data_dictionary_scraper
+cd sap_data_dictionary_scraper
 pip install -r requirements.txt
 python scripts/scraper.py --max-tables 100 --delay 2
 ```
 
-## 📥 Formatos de Descarga
+El programa consulta el sitio de origen y actualiza los archivos de la carpeta `data`. Con `--max-tables` pides como máximo 100 tablas pendientes.
 
-El dashboard ofrece descarga en múltiples formatos:
+## Un paso más: qué pasa por dentro
 
-| Formato | Descripción |
-|---|---|
-| **JSON** | Formato nativo, ideal para programadores |
-| **CSV** | Compatible con Excel, Google Sheets, etc. |
-| **Excel (.xlsx)** | Con columnas auto-dimensionadas |
-| **TSV** | Tab-separated, para herramientas CLI |
-| **SQL** | Sentencias INSERT para importar a cualquier BD |
+![Un programa en Python lee un sitio público, guarda los datos en archivos y una página los ofrece para descargar.](docs/images/how-it-works.es.svg)
 
-## 📊 Datos Extraídos
+Un programa en Python lee [sapdatasheet.org](https://www.sapdatasheet.org/abap/tabl/), un sitio comunitario que no es de SAP. Guarda las tablas y sus campos en archivos comprimidos. GitHub Actions, el servicio de GitHub que ejecuta tareas solo, lo repite cada domingo. La página muestra esos archivos.
 
-### `sap_tables.json` — Catálogo de Tablas
+## Para profundizar
 
-| Campo | Descripción |
-|---|---|
-| `table_name` | Nombre de la tabla SAP (ej: MARA, BKPF) |
-| `description` | Descripción de la tabla |
-| `table_category` | Categoría (TRANSP, CLUSTER, POOL, etc.) |
-| `delivery_class` | Clase de entrega (A, C, E, L, etc.) |
-| `table_url` | URL de origen en sapdatasheet.org |
+| Si quieres | Lee |
+| --- | --- |
+| Ver las columnas de cada archivo, las opciones y cómo publicar tu copia | [Referencia](docs/reference.md) |
 
-### `sap_fields.json` — Campos/Columnas
+## Contribuir
 
-| Campo | Descripción |
-|---|---|
-| `table_name` | Tabla a la que pertenece |
-| `position` | Posición del campo en la tabla |
-| `field_name` | Nombre del campo |
-| `data_element` | Elemento de datos ABAP |
-| `domain` | Dominio ABAP |
-| `data_type` | Tipo ABAP (CHAR, DEC, DATS, etc.) |
-| `length` | Longitud |
-| `decimals` | Decimales |
-| `description` | Descripción del campo |
-| `check_table` | Tabla de verificación |
+Abre una tarea en la pestaña Issues del repositorio y explica el cambio que propones.
 
-## ⚠️ Notas
+## Licencia
 
-- **ECC vs S/4HANA:** El catálogo de sapdatasheet.org incluye ambos — S/4HANA es un superconjunto de ECC
-- **Reanudación:** Si el scraper se interrumpe, al re-ejecutar detecta tablas ya procesadas y continúa
-- **Rate limiting:** El scraper incluye delays configurables para respetar el sitio
-- **Tamaño:** La extracción completa puede generar archivos de varios cientos de MB
-
-## 📄 Licencia
-
-Este proyecto es para uso educativo e interno. Los datos son propiedad de SAP SE.
-sapdatasheet.org es un recurso comunitario independiente.
+Todavía no se eligió una licencia, así que los derechos quedan con el autor. El proyecto es para uso educativo e interno. Los datos son propiedad de SAP SE, y este proyecto no es un producto oficial de SAP.

@@ -1,0 +1,23 @@
+# The content of each image. The style and the icons live in SVN11X/standards. Never edit an SVG by hand.
+# From a clone of standards: python scripts/diagrams.py build --folder ../sap_data_dictionary_scraper/docs/images
+
+diagrams:
+  dashboard:
+    format: capture
+    file: dashboard
+    date: 2026-12-30
+    title: {es: "¿Qué muestra la página?", en: "What does the page show?"}
+    alt:
+      es: "La página del proyecto con la fecha de la última extracción y 113.093 tablas y 1.341.219 campos."
+      en: "The page of the project, in Spanish, with the date of the last run and 113,093 tables and 1,341,219 fields."
+
+  how-it-works:
+    format: steps
+    title: {es: "¿De dónde salen los datos?", en: "Where does the data come from?"}
+    alt:
+      es: "Un programa en Python lee un sitio público, guarda los datos en archivos y una página los ofrece para descargar."
+      en: "A Python program reads a public site, saves the data in files and a page offers them for download."
+    cards:
+      - {brand: python, es: ["Python", "lee el sitio"], en: ["Python", "reads the site"]}
+      - {role: neutral, icon: database, es: ["Archivos", "en el proyecto"], en: ["Files", "in the project"]}
+      - {role: ok, icon: download, es: ["Descarga", "desde la web"], en: ["Download", "from the web"]}
