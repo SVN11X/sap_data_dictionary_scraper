@@ -1,0 +1,53 @@
+# Checks README.md (Spanish) and README.en.md (English): both exist, link each other, have the same sections
+# and pictures, and every picture and local link exists.
+name: readme
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check both pages
+        shell: python
+        run: |
+          import re
+          import sys
+          from pathlib import Path
+          from urllib.parse import unquote
+
+          problems, counts = [], []
+          for name, other in (("README.md", "README.en.md"), ("README.en.md", "README.md")):
+              page = Path(name)
+              if not page.exists():
+                  problems.append(f"{name} is missing")
+                  continue
+              text = re.sub(r"```.*?```", "", page.read_text(encoding="utf-8"), flags=re.S)
+              if f"]({other})" not in text:
+                  problems.append(f"{name} does not link {other}")
+              pictures = re.findall(r"!\[([^\]]*)\]\(", text)
+              if not pictures:
+                  problems.append(f"{name} has no picture")
+              if any(not alt.strip() for alt in pictures):
+                  problems.append(f"{name} has a picture without a description")
+              for link in re.findall(r"\]\(([^)\s]+)", text) + re.findall(r'(?:src|href)="([^"]+)"', text):
+                  target = unquote(link.split("#")[0])
+                  if target and not re.match(r"[a-z]+:", target) and not Path(target).exists():
+                      problems.append(f"{name} points to {link}, which does not exist")
+              counts.append((len(re.findall(r"(?m)^#+ ", text)), len(pictures)))
+          if len(counts) == 2 and counts[0] != counts[1]:
+              problems.append(f"sections and pictures differ: Spanish {counts[0]}, English {counts[1]}")
+          for problem in problems:
+              print(f"::error::{problem}")
+          print("both pages are correct" if not problems else f"{len(problems)} problems")
+          sys.exit(bool(problems))
